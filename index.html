@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ติดตามปริมาณขยะ (เก็บวันจันทร์)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --primary-color: #0d6efd;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-card: #252525;
+            --text-primary: #e9ecef;
+            --text-secondary: #adb5bd;
+            --border-color: #495057;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .card-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .card .sub-value {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .section {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        input, select, button {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input[type="number"], input[type="text"], input[type="url"], select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        td input {
+            width: 100%;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-top: 24px;
+        }
+
+        .chart-labels {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .chart-label-card {
+            background: var(--bg-secondary);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .chart-label-card .label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .chart-label-card .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .card .value {
+                font-size: 24px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            header {
+                padding: 16px;
+            }
+
+            .section {
+                padding: 16px;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .month-selector {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .weekly-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .total-display {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--success-color);
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ติดตามปริมาณขยะ (เก็บวันจันทร์)</h1>
+            <div class="header-controls">
+                <select id="yearSelect" class="btn-secondary" style="padding: 8px 16px;">
+                    <!-- Populated by JS -->
+                </select>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">โหมดมืด</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="card-row">
+            <div class="card">
+                <h3>สะสมตั้งแต่มกราคม (กก.)</h3>
+                <div class="value" id="cumulativeTotal">0</div>
+            </div>
+            <div class="card">
+                <h3>สรุปเดือนปัจจุบัน</h3>
+                <div class="value" id="currentMonthTotal">0</div>
+                <div class="sub-value">
+                    เฉลี่ย/สัปดาห์: <strong id="currentMonthAvg">0</strong> กก.
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Data Entry -->
+        <div class="section">
+            <h2>กรอกข้อมูลรายสัปดาห์</h2>
+            <div class="month-selector">
+                <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+                    <label>เดือน</label>
+                    <select id="monthSelect">
+                        <option value="1">มกราคม</option>
+                        <option value="2">กุมภาพันธ์</option>
+                        <option value="3">มีนาคม</option>
+                        <option value="4">เมษายน</option>
+                        <option value="5">พฤษภาคม</option>
+                        <option value="6">มิถุนายน</option>
+                        <option value="7">กรกฎาคม</option>
+                        <option value="8">สิงหาคม</option>
+                        <option value="9">กันยายน</option>
+                        <option value="10">ตุลาคม</option>
+                        <option value="11">พฤศจิกายน</option>
+                        <option value="12">ธันวาคม</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="addWeek()">+ เพิ่มสัปดาห์ (จันทร์)</button>
+            </div>
+
+            <div class="weekly-table-wrapper">
+                <table id="weeklyTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">สัปดาห์</th>
+                            <th style="width: 140px;">วันที่ (จันทร์)</th>
+                            <th>ปริมาณขยะ (กก.)</th>
+                            <th style="width: 80px;">ลบ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weeklyTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-success" onclick="saveMonth()">บันทึกเดือนนี้</button>
+                <button class="btn-danger" onclick="clearMonth()">ล้างข้อมูลเดือนนี้</button>
+                <button class="btn-secondary" onclick="exportWeeklyCsv()">ส่งออก CSV (รายสัปดาห์)</button>
+            </div>
+        </div>
+
+        <!-- Weekly Chart -->
+        <div class="section">
+            <h2>กราฟรายสัปดาห์</h2>
+            <div class="chart-container">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Monthly Summary Chart -->
+        <div class="section">
+            <h2>กราฟสรุปรายเดือน</h2>
+            <div class="chart-labels">
+                <div class="chart-label-card">
+                    <div class="label">เฉลี่ยทั้งปีจนถึงปัจจุบัน (กก./สัปดาห์)</div>
+                    <div class="value" id="yearlyAvg">0</div>
+                </div>
+                <div class="chart-label-card">
+                    <div class="label">สะสมทั้งปีจนถึงปัจจุบัน (กก.)</div>
+                    <div class="value" id="yearlyTotal">0</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="exportYearlyCsv()">ส่งออก CSV (สรุปทั้งปี)</button>
+            </div>
+        </div>
+
+        <!-- Waste Reduction Measures -->
+        <div class="section">
+            <h2>มาตรการลดขยะ</h2>
+            <table id="measuresTable">
+                <thead>
+                    <tr>
+                        <th>ชื่อมาตรการ</th>
+                        <th>รายละเอียด</th>
+                        <th style="width: 150px;">ลดได้ (กก.)</th>
+                        <th>หลักฐาน/ลิงก์</th>
+                        <th style="width: 80px;">ลบ</th>
+                    </tr>
+                </thead>
+                <tbody id="measuresTableBody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+            <div class="button-group">
+                <button class="btn-primary" onclick="addMeasure()">+ เพิ่มมาตรการ</button>
+                <button class="btn-success" onclick="saveMeasures()">บันทึกมาตรการ</button>
+            </div>
+            <div class="total-display">
+                รวมลดได้: <span id="totalReduction">0</span> กก.
+            </div>
+        </div>
+
+        <!-- CFO Section -->
+        <div class="section">
+            <h2>CFO (Carbon Footprint)</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+                <div class="form-group">
+                    <label>CFO ที่เกิดขึ้นจริง (kgCO2e)</label>
+                    <input type="number" id="cfoActual" step="0.01" min="0" onchange="updateCFO()">
+                </div>
+                <div class="form-group">
+                    <label>CFO ลดลง (kgCO2e)</label>
+                    <input type="number" id="cfoReduced" step="0.01" min="0" onchange="updateCFO()">
+                </div>
+                <div class="form-group">
+                    <label>ปัจจัยการคำนวณ (kgCO2e/กก. ขยะ)</label>
+                    <input type="number" id="emissionFactor" step="0.01" min="0" onchange="updateCFO()" placeholder="ไม่บังคับ">
+                </div>
+            </div>
+            <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+                <div class="total-display" id="cfoEstimateDisplay" style="display: none;">
+                    CFO ประมาณการ: <span id="cfoEstimate">0</span> kgCO2e
+                </div>
+                <div class="total-display" style="background: var(--primary-color); color: white;">
+                    CFO สุทธิ: <span id="cfoNet">0</span> kgCO2e
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-success" onclick="saveCFO()">บันทึก CFO</button>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="section">
+            <button class="btn-danger" onclick="resetAll()">รีเซ็ตทั้งหมด</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let weeklyChart = null;
+        let monthlyChart = null;
+        const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 
+                            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeYearSelect();
+            loadTheme();
+            loadData();
+            updateCurrentMonth();
+            loadWeeklyTable();
+            updateAllDisplays();
+            loadMeasures();
+            loadCFO();
+        });
+
+        // Year selector
+        function initializeYearSelect() {
+            const yearSelect = document.getElementById('yearSelect');
+            const currentYear = new Date().getFullYear();
+            for (let year = currentYear - 5; year <= currentYear + 1; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year + 543; // Thai year
+                if (year === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+            yearSelect.addEventListener('change', function() {
+                loadData();
+                loadWeeklyTable();
+                updateAllDisplays();
+            });
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (newTheme === 'dark') {
+                icon.textContent = '☀️';
+                text.textContent = 'โหมดสว่าง';
+            } else {
+                icon.textContent = '🌙';
+                text.textContent = 'โหมดมืด';
+            }
+
+            // Recreate charts with new theme
+            updateAllDisplays();
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (savedTheme === 'dark') {
+                icon.textContent = '☀️';
+                text.textContent = 'โหมดสว่าง';
+            }
+        }
+
+        // LocalStorage functions
+        function getStorageKey() {
+            const year = document.getElementById('yearSelect').value;
+            return `wasteTracker_${year}`;
+        }
+
+        function loadData() {
+            const key = getStorageKey();
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : { year: parseInt(document.getElementById('yearSelect').value), months: {}, measures: [], cfo: {} };
+        }
+
+        function saveData(data) {
+            const key = getStorageKey();
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // Update current month selector
+        function updateCurrentMonth() {
+            const now = new Date();
+            const currentMonth = now.getMonth() + 1;
+            document.getElementById('monthSelect').value = currentMonth;
+            document.getElementById('monthSelect').addEventListener('change', loadWeeklyTable);
+        }
+
+        // Get all Mondays in a month
+        function getMondaysInMonth(year, month) {
+            const mondays = [];
+            const date = new Date(year, month - 1, 1);
+            
+            while (date.getMonth() === month - 1) {
+                if (date.getDay() === 1) { // Monday
+                    mondays.push(new Date(date));
+                }
+                date.setDate(date.getDate() + 1);
+            }
+            
+            return mondays;
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateThai(dateStr) {
+            const [year, month, day] = dateStr.split('-');
+            return `${day}/${month}/${parseInt(year) + 543}`;
+        }
+
+        // Weekly table management
+        function loadWeeklyTable() {
+            const year = parseInt(document.getElementById('yearSelect').value);
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const data = loadData();
+            const monthData = data.months[month] || [];
+            
+            const tbody = document.getElementById('weeklyTableBody');
+            tbody.innerHTML = '';
+            
+            if (monthData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">ยังไม่มีข้อมูล กด "เพิ่มสัปดาห์" เพื่อเริ่มต้น</td></tr>';
+            } else {
+                monthData.forEach((week, index) => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>W${index + 1}</td>
+                        <td>${formatDateThai(week.monday)}</td>
+                        <td><input type="number" value="${week.kg || ''}" step="0.01" min="0" data-index="${index}"></td>
+                        <td><button class="btn-danger btn-small" onclick="deleteWeek(${index})">ลบ</button></td>
+                    `;
+                });
+            }
+            
+            updateWeeklyChart();
+        }
+
+        function addWeek() {
+            const year = parseInt(document.getElementById('yearSelect').value);
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const data = loadData();
+            
+            if (!data.months[month]) {
+                data.months[month] = [];
+            }
+            
+            const mondays = getMondaysInMonth(year, month);
+            const existingMondays = data.months[month].map(w => w.monday);
+            
+            // Find next available Monday
+            const nextMonday = mondays.find(m => !existingMondays.includes(formatDate(m)));
+            
+            if (!nextMonday) {
+                alert('ไม่สามารถเพิ่มสัปดาห์ได้ เนื่องจากครบทุกวันจันทร์ในเดือนนี้แล้ว');
+                return;
+            }
+            
+            data.months[month].push({
+                monday: formatDate(nextMonday),
+                kg: 0
+            });
+            
+            saveData(data);
+            loadWeeklyTable();
+        }
+
+        function deleteWeek(index) {
+            if (!confirm('ต้องการลบสัปดาห์นี้หรือไม่?')) return;
+            
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const data = loadData();
+            
+            if (data.months[month]) {
+                data.months[month].splice(index, 1);
+                if (data.months[month].length === 0) {
+                    delete data.months[month];
+                }
+                saveData(data);
+                loadWeeklyTable();
+                updateAllDisplays();
+            }
+        }
+
+        function saveMonth() {
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const data = loadData();
+            const inputs = document.querySelectorAll('#weeklyTableBody input[type="number"]');
+            
+            if (!data.months[month]) {
+                data.months[month] = [];
+            }
+            
+            inputs.forEach((input, index) => {
+                const value = parseFloat(input.value) || 0;
+                if (value < 0) {
+                    alert('ปริมาณขยะต้องไม่เป็นค่าลบ');
+                    return;
+                }
+                if (data.months[month][index]) {
+                    data.months[month][index].kg = value;
+                }
+            });
+            
+            saveData(data);
+            updateAllDisplays();
+            alert('บันทึกข้อมูลเรียบร้อย');
+        }
+
+        function clearMonth() {
+            if (!confirm('ต้องการล้างข้อมูลเดือนนี้ทั้งหมดหรือไม่?')) return;
+            
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const data = loadData();
+            delete data.months[month];
+            saveData(data);
+            loadWeeklyTable();
+            updateAllDisplays();
+        }
+
+        // Calculate statistics
+        function calculateMonthlyStats(monthData) {
+            if (!monthData || monthData.length === 0) {
+                return { total: 0, average: 0, count: 0 };
+            }
+            
+            const validWeeks = monthData.filter(w => w.kg > 0);
+            const total = validWeeks.reduce((sum, w) => sum + w.kg, 0);
+            const count = validWeeks.length;
+            const average = count > 0 ? total / count : 0;
+            
+            return { total, average, count };
+        }
+
+        function calculateYearlyStats(data) {
+            let totalKg = 0;
+            let totalWeeks = 0;
+            
+            for (let month = 1; month <= 12; month++) {
+                const monthData = data.months[month] || [];
+                const validWeeks = monthData.filter(w => w.kg > 0);
+                totalKg += validWeeks.reduce((sum, w) => sum + w.kg, 0);
+                totalWeeks += validWeeks.length;
+            }
+            
+            const yearlyAvg = totalWeeks > 0 ? totalKg / totalWeeks : 0;
+            return { total: totalKg, average: yearlyAvg, weeks: totalWeeks };
+        }
+
+        function calculateCumulative(data) {
+            const now = new Date();
+            const currentMonth = now.getMonth() + 1;
+            let cumulative = 0;
+            
+            for (let month = 1; month <= currentMonth; month++) {
+                const monthData = data.months[month] || [];
+                const stats = calculateMonthlyStats(monthData);
+                cumulative += stats.total;
+            }
+            
+            return cumulative;
+        }
+
+        // Update all displays
+        function updateAllDisplays() {
+            const data = loadData();
+            
+            // Current month stats
+            const now = new Date();
+            const currentMonth = now.getMonth() + 1;
+            const currentMonthData = data.months[currentMonth] || [];
+            const currentStats = calculateMonthlyStats(currentMonthData);
+            
+            document.getElementById('currentMonthTotal').textContent = formatNumber(currentStats.total);
+            document.getElementById('currentMonthAvg').textContent = formatNumber(currentStats.average);
+            
+            // Cumulative
+            const cumulative = calculateCumulative(data);
+            document.getElementById('cumulativeTotal').textContent = formatNumber(cumulative);
+            
+            // Yearly stats
+            const yearlyStats = calculateYearlyStats(data);
+            document.getElementById('yearlyTotal').textContent = formatNumber(yearlyStats.total);
+            document.getElementById('yearlyAvg').textContent = formatNumber(yearlyStats.average);
+            
+            // Update charts
+            updateWeeklyChart();
+            updateMonthlyChart();
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Charts
+        function updateWeeklyChart() {
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const data = loadData();
+            const monthData = data.months[month] || [];
+            
+            const labels = monthData.map(w => formatDateThai(w.monday));
+            const values = monthData.map(w => w.kg || 0);
+            
+            const ctx = document.getElementById('weeklyChart');
+            
+            if (weeklyChart) {
+                weeklyChart.destroy();
+            }
+            
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#e9ecef' : '#212529';
+            const gridColor = isDark ? '#495057' : '#dee2e6';
+            
+            weeklyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'ปริมาณขยะ (กก.)',
+                        data: values,
+                        backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatNumber(context.parsed.y) + ' กก.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: textColor,
+                                callback: function(value) {
+                                    return formatNumber(value) + ' กก.';
+                                }
+                            },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateMonthlyChart() {
+            const data = loadData();
+            const labels = [];
+            const totals = [];
+            const averages = [];
+            
+            for (let month = 1; month <= 12; month++) {
+                const monthData = data.months[month] || [];
+                const stats = calculateMonthlyStats(monthData);
+                labels.push(monthNames[month - 1]);
+                totals.push(stats.total);
+                averages.push(stats.average);
+            }
+            
+            const ctx = document.getElementById('monthlyChart');
+            
+            if (monthlyChart) {
+                monthlyChart.destroy();
+            }
+            
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#e9ecef' : '#212529';
+            const gridColor = isDark ? '#495057' : '#dee2e6';
+            
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'รวมรายเดือน (กก.)',
+                            data: totals,
+                            backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                            borderColor: 'rgba(13, 110, 253, 1)',
+                            borderWidth: 2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'line',
+                            label: 'เฉลี่ย/สัปดาห์ (กก.)',
+                            data: averages,
+                            borderColor: 'rgba(25, 135, 84, 1)',
+                            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatNumber(context.parsed.y) + ' กก.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: textColor,
+                                callback: function(value) {
+                                    return formatNumber(value) + ' กก.';
+                                }
+                            },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Waste Reduction Measures
+        function loadMeasures() {
+            const data = loadData();
+            const measures = data.measures || [];
+            const tbody = document.getElementById('measuresTableBody');
+            tbody.innerHTML = '';
+            
+            if (measures.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">ยังไม่มีมาตรการ กด "เพิ่มมาตรการ" เพื่อเริ่มต้น</td></tr>';
+            } else {
+                measures.forEach((measure, index) => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td><input type="text" value="${measure.name || ''}" data-index="${index}" data-field="name"></td>
+                        <td><input type="text" value="${measure.desc || ''}" data-index="${index}" data-field="desc"></td>
+                        <td><input type="number" value="${measure.reductionKg || ''}" step="0.01" min="0" data-index="${index}" data-field="reductionKg"></td>
+                        <td><input type="url" value="${measure.evidence || ''}" placeholder="https://..." data-index="${index}" data-field="evidence"></td>
+                        <td><button class="btn-danger btn-small" onclick="deleteMeasure(${index})">ลบ</button></td>
+                    `;
+                });
+            }
+            
+            updateTotalReduction();
+        }
+
+        function addMeasure() {
+            const data = loadData();
+            if (!data.measures) data.measures = [];
+            data.measures.push({ name: '', desc: '', reductionKg: 0, evidence: '' });
+            saveData(data);
+            loadMeasures();
+        }
+
+        function deleteMeasure(index) {
+            if (!confirm('ต้องการลบมาตรการนี้หรือไม่?')) return;
+            const data = loadData();
+            data.measures.splice(index, 1);
+            saveData(data);
+            loadMeasures();
+        }
+
+        function saveMeasures() {
+            const data = loadData();
+            const inputs = document.querySelectorAll('#measuresTableBody input');
+            
+            inputs.forEach(input => {
+                const index = parseInt(input.dataset.index);
+                const field = input.dataset.field;
+                let value = input.value;
+                
+                if (field === 'reductionKg') {
+                    value = parseFloat(value) || 0;
+                    if (value < 0) {
+                        alert('ค่าลดได้ต้องไม่เป็นค่าลบ');
+                        return;
+                    }
+                }
+                
+                if (data.measures[index]) {
+                    data.measures[index][field] = value;
+                }
+            });
+            
+            saveData(data);
+            updateTotalReduction();
+            alert('บันทึกมาตรการเรียบร้อย');
+        }
+
+        function updateTotalReduction() {
+            const data = loadData();
+            const total = (data.measures || []).reduce((sum, m) => sum + (parseFloat(m.reductionKg) || 0), 0);
+            document.getElementById('totalReduction').textContent = formatNumber(total);
+        }
+
+        // CFO Section
+        function loadCFO() {
+            const data = loadData();
+            const cfo = data.cfo || {};
+            
+            document.getElementById('cfoActual').value = cfo.actual || '';
+            document.getElementById('cfoReduced').value = cfo.reduced || '';
+            document.getElementById('emissionFactor').value = cfo.emissionFactor || '';
+            
+            updateCFO();
+        }
+
+        function updateCFO() {
+            const actual = parseFloat(document.getElementById('cfoActual').value) || 0;
+            const reduced = parseFloat(document.getElementById('cfoReduced').value) || 0;
+            const ef = parseFloat(document.getElementById('emissionFactor').value);
+            
+            const net = actual - reduced;
+            document.getElementById('cfoNet').textContent = formatNumber(net);
+            
+            // Show estimated CFO if emission factor is provided
+            if (ef && ef > 0) {
+                const data = loadData();
+                const yearlyStats = calculateYearlyStats(data);
+                const estimate = yearlyStats.total * ef;
+                document.getElementById('cfoEstimate').textContent = formatNumber(estimate);
+                document.getElementById('cfoEstimateDisplay').style.display = 'block';
+            } else {
+                document.getElementById('cfoEstimateDisplay').style.display = 'none';
+            }
+        }
+
+        function saveCFO() {
+            const data = loadData();
+            data.cfo = {
+                actual: parseFloat(document.getElementById('cfoActual').value) || 0,
+                reduced: parseFloat(document.getElementById('cfoReduced').value) || 0,
+                emissionFactor: parseFloat(document.getElementById('emissionFactor').value) || 0
+            };
+            saveData(data);
+            alert('บันทึก CFO เรียบร้อย');
+        }
+
+        // CSV Export
+        function exportWeeklyCsv() {
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const year = parseInt(document.getElementById('yearSelect').value);
+            const data = loadData();
+            const monthData = data.months[month] || [];
+            
+            if (monthData.length === 0) {
+                alert('ไม่มีข้อมูลในเดือนนี้');
+                return;
+            }
+            
+            let csv = 'สัปดาห์,วันที่ (จันทร์),ปริมาณขยะ (กก.)\n';
+            monthData.forEach((week, index) => {
+                csv += `W${index + 1},${formatDateThai(week.monday)},${week.kg || 0}\n`;
+            });
+            
+            downloadCsv(csv, `ขยะรายสัปดาห์_${monthNames[month - 1]}_${year + 543}.csv`);
+        }
+
+        function exportYearlyCsv() {
+            const year = parseInt(document.getElementById('yearSelect').value);
+            const data = loadData();
+            
+            let csv = 'เดือน,รวมรายเดือน (กก.),เฉลี่ย/สัปดาห์ (กก.),จำนวนสัปดาห์\n';
+            
+            for (let month = 1; month <= 12; month++) {
+                const monthData = data.months[month] || [];
+                const stats = calculateMonthlyStats(monthData);
+                csv += `${monthNames[month - 1]},${stats.total},${stats.average},${stats.count}\n`;
+            }
+            
+            const yearlyStats = calculateYearlyStats(data);
+            csv += `\nรวมทั้งปี,${yearlyStats.total},${yearlyStats.average},${yearlyStats.weeks}\n`;
+            
+            downloadCsv(csv, `ขยะสรุปทั้งปี_${year + 543}.csv`);
+        }
+
+        function downloadCsv(csv, filename) {
+            const BOM = '\uFEFF';
+            const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+
+        // Reset all data
+        function resetAll() {
+            if (!confirm('ต้องการรีเซ็ตข้อมูลทั้งหมดหรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
+            if (!confirm('แน่ใจหรือไม่? ข้อมูลทั้งหมดจะถูกลบถาวร')) return;
+            
+            const key = getStorageKey();
+            localStorage.removeItem(key);
+            location.reload();
+        }
+    </script>
+</body>
+</html>
